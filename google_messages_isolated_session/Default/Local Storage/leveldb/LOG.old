@@ -1,0 +1,8 @@
+2026/03/17-21:31:11.663 77cc Reusing MANIFEST C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\google_messages_isolated_session\Default\Local Storage\leveldb/MANIFEST-000001
+2026/03/17-21:31:11.674 77cc Recovering log #4
+2026/03/17-21:31:11.675 77cc Level-0 table #6: started
+2026/03/17-21:31:11.686 77cc Level-0 table #6: 21286 bytes OK
+2026/03/17-21:31:11.687 77cc Recovering log #6
+2026/03/17-21:31:11.695 77cc Reusing old log C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\google_messages_isolated_session\Default\Local Storage\leveldb/000006.log 
+2026/03/17-21:31:11.701 77cc Delete type=0 #4
+2026/03/17-21:31:11.701 77cc Delete type=2 #7

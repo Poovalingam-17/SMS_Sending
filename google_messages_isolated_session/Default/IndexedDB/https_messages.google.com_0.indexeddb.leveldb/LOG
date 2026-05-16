@@ -1,0 +1,10 @@
+2026/03/17-21:34:18.309 1cd4 Reusing MANIFEST C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\google_messages_isolated_session\Default\IndexedDB\https_messages.google.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/03/17-21:34:18.311 1cd4 Recovering log #199
+2026/03/17-21:34:18.323 1cd4 Reusing old log C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\google_messages_isolated_session\Default\IndexedDB\https_messages.google.com_0.indexeddb.leveldb/000199.log 
+2026/03/17-21:54:57.680 1cd4 Level-0 table #204: started
+2026/03/17-21:54:57.713 1cd4 Level-0 table #204: 2975915 bytes OK
+2026/03/17-21:54:57.716 1cd4 Delete type=0 #199
+2026/03/17-21:55:36.883 7018 Compacting 1@1 + 1@2 files
+2026/03/17-21:55:36.901 7018 Generated table #205@1: 635 keys, 37991 bytes
+2026/03/17-21:55:36.901 7018 Compacted 1@1 + 1@2 files => 37991 bytes
+2026/03/17-21:55:36.907 7018 compacted to: files[ 0 0 1 0 0 0 0 ]

@@ -1,0 +1,12 @@
+﻿=== DOM INPUT ELEMENTS ===
+[
+  {
+    "tag": "input",
+    "type": "text",
+    "placeholder": "Type a name, phone number or email address",
+    "className": "input",
+    "ariaLabel": "Type a phone number, email or full contact name, then press enter to start the conversation. Use the 'Start group conversation' button to select multiple contacts",
+    "id": "",
+    "outerHTML": "<input _ngcontent-ng-c2429026667=\"\" mwsautofocus=\"\" mwsautotextdirection=\"\" type=\"text\" data-e2e-contact-input=\"\" class=\"input\" placeholder=\"Type a na"
+  }
+]

@@ -1,0 +1,76 @@
+﻿[dotenv@17.3.1] injecting env (6) from .env -- tip: ≡ƒ¢í∩╕Å auth for agents: https://vestauth.com
+node : C:\Users\POOVALI
+NGAM\OneDrive\Desktop\S
+MS Sending\backend\node
+_modules\twilio\lib\bas
+e\BaseTwilio.js:83
+At line:1 char:1
++ node server.js 2>&1 
+| Out-File -Encoding 
+utf8 error_utf8.txt
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (C:\Users\POOV   
+ AL...aseTwilio.js:    
+83:String) [], Rem    
+oteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+                throw 
+new Error("accountSid 
+must start with AC" + 
+apiKeyMsg);
+                ^
+
+Error: accountSid must 
+start with AC
+    at 
+Twilio.setAccountSid (C
+:\Users\POOVALINGAM\One
+Drive\Desktop\SMS Sendi
+ng\backend\node_modules
+\twilio\lib\base\BaseTw
+ilio.js:83:23)
+    at new Client (C:\U
+sers\POOVALINGAM\OneDri
+ve\Desktop\SMS Sending\
+backend\node_modules\tw
+ilio\lib\base\BaseTwili
+o.js:45:18)
+    at new Twilio (C:\U
+sers\POOVALINGAM\OneDri
+ve\Desktop\SMS Sending\
+backend\node_modules\tw
+ilio\lib\rest\Twilio.js
+:33:9)
+    at TwilioSDK (C:\Us
+ers\POOVALINGAM\OneDriv
+e\Desktop\SMS Sending\b
+ackend\node_modules\twi
+lio\lib\index.js:55:12)
+    at 
+Object.<anonymous> (C:\
+Users\POOVALINGAM\OneDr
+ive\Desktop\SMS Sending
+\backend\services\smsSe
+rvice.js:10:42)
+    at Module._compile 
+(node:internal/modules/
+cjs/loader:1688:14)
+    at Object..js (node
+:internal/modules/cjs/l
+oader:1820:10)
+    at Module.load (nod
+e:internal/modules/cjs/
+loader:1423:32)
+    at Function._load (
+node:internal/modules/c
+js/loader:1246:12)
+    at TracingChannel.t
+raceSync (node:diagnost
+ics_channel:322:14)
+
+Node.js v22.18.0

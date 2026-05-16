@@ -1,0 +1,8 @@
+TimeoutError: Navigation timeout of 30000 ms exceeded
+    at new Deferred (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\puppeteer-core\lib\cjs\puppeteer\util\Deferred.js:60:34)
+    at Deferred.create (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\puppeteer-core\lib\cjs\puppeteer\util\Deferred.js:21:16)
+    at new LifecycleWatcher (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\puppeteer-core\lib\cjs\puppeteer\cdp\LifecycleWatcher.js:73:60)
+    at CdpFrame.goto (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\puppeteer-core\lib\cjs\puppeteer\cdp\Frame.js:149:29)
+    at CdpFrame.<anonymous> (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\puppeteer-core\lib\cjs\puppeteer\util\decorators.js:109:27)
+    at CdpPage.goto (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\puppeteer-core\lib\cjs\puppeteer\api\Page.js:580:43)
+    at exports.initGoogleMessages (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\services\smsService.js:48:20)

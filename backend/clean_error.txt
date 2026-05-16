@@ -1,0 +1,11 @@
+Error: accountSid must start with AC
+    at Twilio.setAccountSid (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\twilio\lib\base\BaseTwilio.js:83:23)
+    at new Client (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\twilio\lib\base\BaseTwilio.js:45:18)
+    at new Twilio (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\twilio\lib\rest\Twilio.js:33:9)
+    at TwilioSDK (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\node_modules\twilio\lib\index.js:55:12)
+    at Object.<anonymous> (C:\Users\POOVALINGAM\OneDrive\Desktop\SMS Sending\backend\services\smsService.js:10:42)
+    at Module._compile (node:internal/modules/cjs/loader:1688:14)
+    at Object..js (node:internal/modules/cjs/loader:1820:10)
+    at Module.load (node:internal/modules/cjs/loader:1423:32)
+    at Function._load (node:internal/modules/cjs/loader:1246:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
