@@ -20,7 +20,7 @@ exports.processAndSendMessages = async (req, res) => {
         const studentsData = await excelService.parseExcel(file.buffer);
 
         // 2. Create MessageHistory
-        const history = new MessageHistory({
+        const history = await MessageHistory.create({
             user_id: req.user.id,
             department,
             class_name,
@@ -31,7 +31,6 @@ exports.processAndSendMessages = async (req, res) => {
             sender_number,
             total_students: studentsData.length
         });
-        await history.save();
 
         // Helper to find a key case-insensitively
         const findKey = (row, possibleKeys) => {
@@ -42,19 +41,19 @@ exports.processAndSendMessages = async (req, res) => {
 
         // 3. Save initial StudentRecords as pending
         const records = studentsData.map(student => ({
-            history_id: history._id,
+            history_id: history.id,
             register_no: findKey(student, ['register number', 'reg no', 'register_no']),
             name: findKey(student, ['student name', 'name']),
             parent_phone: findKey(student, ['parent phone number', 'parent phone', 'phone']),
             subject_marks_json: extractMarks(student),
             status: 'pending'
         }));
-        await StudentRecord.insertMany(records);
+        await StudentRecord.bulkCreate(records);
 
         // Send immediate response so frontend can poll status
         res.status(202).json({
             msg: 'Processing started',
-            history_id: history._id,
+            history_id: history.id,
             total: studentsData.length
         });
 
@@ -72,10 +71,13 @@ exports.stopCampaign = async (req, res) => {
         const historyId = req.params.id;
         if (!historyId) return res.status(400).json({ msg: 'History ID is required' });
 
-        stoppedCampaigns.add(historyId);
+        stoppedCampaigns.add(historyId.toString());
         
         // Update history status if it's not finished
-        await MessageHistory.findByIdAndUpdate(historyId, { status: 'stopped' });
+        await MessageHistory.update(
+            { status: 'stopped' },
+            { where: { id: historyId } }
+        );
         
         res.status(200).json({ msg: 'Campaign stop requested' });
     } catch (err) {
@@ -96,7 +98,7 @@ function extractMarks(studentRow) {
         ];
         
         if (!skipKeys.includes(cleanKey)) {
-            // Mongoose Map keys cannot contain '.' or '$'
+            // Safe JSON key replacing '.' with '_'
             const safeKey = key.trim().replace(/\./g, '_').replace(/\$/g, '');
             marks[safeKey] = String(studentRow[key]);
         }
@@ -105,7 +107,9 @@ function extractMarks(studentRow) {
 }
 
 async function processBatchAsync(history, advisorName, userId) {
-    const records = await StudentRecord.find({ history_id: history._id, status: 'pending' });
+    const records = await StudentRecord.findAll({
+        where: { history_id: history.id, status: 'pending' }
+    });
     const resultsData = [];
 
     // Initialize Google Messages
@@ -131,8 +135,8 @@ async function processBatchAsync(history, advisorName, userId) {
         let finalError = null;
 
         // Check if stopped before processing the next record
-        if (stoppedCampaigns.has(history._id.toString())) {
-            console.log(`Campaign ${history._id} gracefully stopped.`);
+        if (stoppedCampaigns.has(history.id.toString())) {
+            console.log(`Campaign ${history.id} gracefully stopped.`);
             break;
         }
 
@@ -146,20 +150,21 @@ async function processBatchAsync(history, advisorName, userId) {
                 msgBody += `NAME : ${record.name}\n`;
                 msgBody += `REGISTER NO. : ${record.register_no}\n`;
 
-                if (record.subject_marks_json instanceof Map) {
-                    for (let [subject, mark] of record.subject_marks_json.entries()) {
+                const marksObj = record.subject_marks_json;
+                if (marksObj instanceof Map) {
+                    for (let [subject, mark] of marksObj.entries()) {
                         msgBody += `${subject.toUpperCase()} : ${mark}\n`;
                     }
-                } else {
-                    for (let subject in record.subject_marks_json) {
-                        msgBody += `${subject.toUpperCase()} : ${record.subject_marks_json[subject]}\n`;
+                } else if (marksObj && typeof marksObj === 'object') {
+                    for (let subject in marksObj) {
+                        msgBody += `${subject.toUpperCase()} : ${marksObj[subject]}\n`;
                     }
                 }
 
                 msgBody += `CLASS ADVISOR NAME : ${advisorName}`;
 
                 // Send SMS & Capture Screenshot via Google Messages
-                const screenshotFilename = `${record.register_no}_${record.name.replace(/\\s+/g, '')}_${Date.now()}.png`;
+                const screenshotFilename = `${record.register_no}_${record.name.replace(/\s+/g, '')}_${Date.now()}.png`;
                 const screenshotPath = path.join(__dirname, '../screenshots', screenshotFilename);
 
                 // Ensure dir exists
@@ -167,21 +172,20 @@ async function processBatchAsync(history, advisorName, userId) {
                     fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
                 }
 
-                // NEW: Send via Google Messages
+                // Send via Google Messages
                 console.log(`[Attempt ${attempts}/${maxRetries}] Processing student ${record.name}...`);
                 await smsService.sendViaGoogleMessages(browserPage, record.parent_phone, record.name, msgBody, screenshotPath);
-
-                // Puppeteer's page.screenshot() await already guarantees the file is fully written to disk.
 
                 // Update DB record
                 record.status = 'sent';
                 record.screenshot_path = `/screenshots/${screenshotFilename}`;
                 await record.save();
 
+                const marksForExcel = marksObj instanceof Map ? Object.fromEntries(marksObj) : (marksObj || {});
                 resultsData.push({
                     'Register Number': record.register_no,
                     'Student Name': record.name,
-                    ...Object.fromEntries(record.subject_marks_json),
+                    ...marksForExcel,
                     'Parent Phone Number': record.parent_phone,
                     'Screenshot': record.screenshot_path
                 });
@@ -211,10 +215,11 @@ async function processBatchAsync(history, advisorName, userId) {
             record.error_message = finalError ? finalError.message : 'Unknown error';
             await record.save();
 
+            const marksForExcel = marksObj instanceof Map ? Object.fromEntries(marksObj) : (marksObj || {});
             resultsData.push({
                 'Register Number': record.register_no,
                 'Student Name': record.name,
-                ...Object.fromEntries(record.subject_marks_json),
+                ...marksForExcel,
                 'Parent Phone Number': record.parent_phone,
                 'Screenshot': 'ERROR: ' + (finalError ? finalError.message : 'Unknown error')
             });
@@ -255,6 +260,6 @@ async function processBatchAsync(history, advisorName, userId) {
         console.error('Failed to generate output files:', e);
     } finally {
         // Cleanup the set so it doesn't grow indefinitely
-        stoppedCampaigns.delete(history._id.toString());
+        stoppedCampaigns.delete(history.id.toString());
     }
 }

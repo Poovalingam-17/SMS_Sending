@@ -1,22 +1,53 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/db');
+const MessageHistory = require('./MessageHistory');
 
-const studentRecordSchema = new mongoose.Schema({
+const StudentRecord = sequelize.define('StudentRecord', {
+    id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true
+    },
     history_id: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'MessageHistory',
-        required: true,
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: {
+            model: MessageHistory,
+            key: 'id'
+        }
     },
-    register_no: { type: String, required: true },
-    name: { type: String, required: true },
-    parent_phone: { type: String, required: true },
-    subject_marks_json: { type: Map, of: String }, // Store { "Subject 1 Mark": "80", "Subject 2 Mark": "90" }
-    screenshot_path: { type: String },
+    register_no: { type: DataTypes.STRING, allowNull: false },
+    name: { type: DataTypes.STRING, allowNull: false },
+    parent_phone: { type: DataTypes.STRING, allowNull: false },
+    subject_marks_json: { 
+        type: DataTypes.JSON, 
+        allowNull: true
+    },
+    screenshot_path: { type: DataTypes.STRING },
     status: {
-        type: String,
-        enum: ['pending', 'sent', 'failed'],
-        default: 'pending'
+        type: DataTypes.ENUM('pending', 'sent', 'failed'),
+        defaultValue: 'pending'
     },
-    error_message: { type: String }
+    error_message: { type: DataTypes.STRING },
+    _id: {
+        type: DataTypes.VIRTUAL,
+        get() {
+            return this.id;
+        }
+    }
+}, {
+    tableName: 'student_records',
+    timestamps: false
 });
 
-module.exports = mongoose.model('StudentRecord', studentRecordSchema);
+StudentRecord.prototype.toJSON = function () {
+    const values = Object.assign({}, this.get());
+    values._id = values.id;
+    return values;
+};
+
+// Define association
+MessageHistory.hasMany(StudentRecord, { foreignKey: 'history_id', onDelete: 'CASCADE' });
+StudentRecord.belongsTo(MessageHistory, { foreignKey: 'history_id' });
+
+module.exports = StudentRecord;

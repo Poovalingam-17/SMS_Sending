@@ -6,21 +6,19 @@ exports.register = async (req, res) => {
     const { username, email, password } = req.body;
 
     try {
-        let user = await User.findOne({ email });
+        let user = await User.findOne({ where: { email } });
         if (user) {
             return res.status(400).json({ msg: 'User already exists' });
         }
 
-        user = new User({
+        const salt = await bcrypt.genSalt(10);
+        const password_hash = await bcrypt.hash(password, salt);
+
+        user = await User.create({
             username,
             email,
-            password_hash: password
+            password_hash
         });
-
-        const salt = await bcrypt.genSalt(10);
-        user.password_hash = await bcrypt.hash(password, salt);
-
-        await user.save();
 
         const payload = { user: { id: user.id } };
 
@@ -43,7 +41,7 @@ exports.login = async (req, res) => {
     const { email, password } = req.body;
 
     try {
-        let user = await User.findOne({ email });
+        let user = await User.findOne({ where: { email } });
         if (!user) {
             return res.status(400).json({ msg: 'Invalid Credentials' });
         }
@@ -72,7 +70,9 @@ exports.login = async (req, res) => {
 
 exports.getUser = async (req, res) => {
     try {
-        const user = await User.findById(req.user.id).select('-password_hash');
+        const user = await User.findByPk(req.user.id, {
+            attributes: { exclude: ['password_hash'] }
+        });
         res.json(user);
     } catch (err) {
         console.error(err.message);

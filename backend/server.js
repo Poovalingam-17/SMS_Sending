@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const mongoose = require('mongoose');
+const sequelize = require('./config/db');
 const cors = require('cors');
 const path = require('path');
 
@@ -17,9 +17,9 @@ app.use(express.json());
 app.use('/screenshots', express.static(path.join(__dirname, 'screenshots')));
 
 // Database Connection
-mongoose.connect(process.env.MONGODB_URI)
-    .then(() => console.log('Connected to MongoDB'))
-    .catch((err) => console.error('MongoDB connection error:', err));
+sequelize.sync()
+    .then(() => console.log('Connected to MySQL and synchronized tables'))
+    .catch((err) => console.error('MySQL connection/sync error:', err));
 
 // Routes
 app.use('/api/auth', authRoutes);

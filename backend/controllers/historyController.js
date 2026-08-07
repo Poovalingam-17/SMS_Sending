@@ -5,7 +5,10 @@ const fs = require('fs');
 
 exports.getUserHistory = async (req, res) => {
     try {
-        const history = await MessageHistory.find({ user_id: req.user.id }).sort({ processed_date: -1 });
+        const history = await MessageHistory.findAll({
+            where: { user_id: req.user.id },
+            order: [['processed_date', 'DESC']]
+        });
         res.json(history);
     } catch (err) {
         console.error(err.message);
@@ -15,10 +18,14 @@ exports.getUserHistory = async (req, res) => {
 
 exports.getHistoryDetails = async (req, res) => {
     try {
-        const history = await MessageHistory.findOne({ _id: req.params.id, user_id: req.user.id });
+        const history = await MessageHistory.findOne({
+            where: { id: req.params.id, user_id: req.user.id }
+        });
         if (!history) return res.status(404).json({ msg: 'History not found' });
 
-        const records = await StudentRecord.find({ history_id: req.params.id });
+        const records = await StudentRecord.findAll({
+            where: { history_id: req.params.id }
+        });
         res.json({ history, records });
     } catch (err) {
         console.error(err.message);
@@ -28,7 +35,9 @@ exports.getHistoryDetails = async (req, res) => {
 
 exports.downloadExcel = async (req, res) => {
     try {
-        const history = await MessageHistory.findOne({ _id: req.params.id, user_id: req.user.id });
+        const history = await MessageHistory.findOne({
+            where: { id: req.params.id, user_id: req.user.id }
+        });
         if (!history || !history.output_file_path) {
             return res.status(404).json({ msg: 'File not found' });
         }
@@ -47,7 +56,9 @@ exports.downloadExcel = async (req, res) => {
 
 exports.downloadPDF = async (req, res) => {
     try {
-        const history = await MessageHistory.findOne({ _id: req.params.id, user_id: req.user.id });
+        const history = await MessageHistory.findOne({
+            where: { id: req.params.id, user_id: req.user.id }
+        });
         if (!history || !history.pdf_file_path) {
             return res.status(404).json({ msg: 'PDF file not found' });
         }
@@ -67,14 +78,18 @@ exports.downloadPDF = async (req, res) => {
 exports.deleteHistory = async (req, res) => {
     try {
         const historyId = req.params.id;
-        const history = await MessageHistory.findOne({ _id: historyId, user_id: req.user.id });
+        const history = await MessageHistory.findOne({
+            where: { id: historyId, user_id: req.user.id }
+        });
         
         if (!history) {
             return res.status(404).json({ msg: 'History not found or unauthorized' });
         }
 
         // 1. Get all student records to find screenshots
-        const records = await StudentRecord.find({ history_id: historyId });
+        const records = await StudentRecord.findAll({
+            where: { history_id: historyId }
+        });
 
         // 2. Delete screenshots
         for (const record of records) {
@@ -100,8 +115,8 @@ exports.deleteHistory = async (req, res) => {
         }
 
         // 4. Delete records from database
-        await StudentRecord.deleteMany({ history_id: historyId });
-        await MessageHistory.deleteOne({ _id: historyId });
+        await StudentRecord.destroy({ where: { history_id: historyId } });
+        await MessageHistory.destroy({ where: { id: historyId } });
 
         res.json({ msg: 'Campaign and associated files deleted successfully' });
     } catch (err) {
